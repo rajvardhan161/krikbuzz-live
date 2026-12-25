@@ -18,7 +18,7 @@ export class Store {
   }
 
   async matches(): Promise<MatchInfo[]> {
-    const rows = await this.db.query<{ info: MatchInfo; status: MatchInfo['status'] }>(`SELECT info, status FROM matches ORDER BY id`);
+    const rows = await this.db.query<{ info: MatchInfo; status: MatchInfo['status'] }>(`SELECT info, status FROM matches ORDER BY id <> 'demo', id`);
     return rows.map((r) => ({ ...r.info, status: r.status }));
   }
 

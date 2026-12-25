@@ -91,7 +91,7 @@ export interface User { id: number; email: string; name: string; role: 'fan' | '
 // Everything the server can push over the WebSocket.
 export type LiveMessage =
   | Ball
-  | { type: 'hello'; matchId: string; headSeq: number; oldestSeq: number }
+  | { type: 'hello'; matchId: string; headSeq: number; oldestSeq: number; status: MatchInfo['status'] }
   | { type: 'commentary'; ballSeq: number; text: string; source: CommentarySource }
   | { type: 'chat'; message: ChatMessage }
   | { type: 'over'; game: number; innings: number; over: number; runs: number; bucket: Bucket }

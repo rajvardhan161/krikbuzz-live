@@ -43,7 +43,7 @@ describe('ask the match', () => {
   it.each(['Who will win the match?', 'How many runs did Virat Kohli make?', 'What is the weather like?', 'who has the most runs in IPL history?', 'tell me a joke'])('keyword fallback refuses "%s"', (q) => {
     expect(routeByKeyword(q, match)).toEqual([]);
   });
-  it.each([['What is the score?', 'score'], ['Who took the most wickets?', 'top_wicket_taker'], ['How is Aarav Kulkarni batting?', 'player'], ['runs in over 3', 'over_runs'], ['what is the run rate', 'run_rate'], ['Who got out last?', 'last_wicket']])('keyword fallback routes "%s"', (q, name) => {
+  it.each([['What is the score?', 'score'], ['Who took the most wickets?', 'top_wicket_taker'], ['How is Aarav Kulkarni batting?', 'player'], ['runs in over 3', 'over_runs'], ['what is the run rate', 'run_rate'], ['Who got out last?', 'last_wicket'], ['Which over went for the most runs?', 'biggest_over']])('keyword fallback routes "%s"', (q, name) => {
     expect(routeByKeyword(q, match)[0]?.name).toBe(name);
   });
 });

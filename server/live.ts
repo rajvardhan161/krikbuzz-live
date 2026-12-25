@@ -111,7 +111,7 @@ export class LiveMatch {
    * thing at a time, so no live ball can slip in between: missed balls always arrive first.
    */
   join(socket: WebSocket, since: number | null) {
-    this.#sendTo(socket, { type: 'hello', matchId: this.match.id, headSeq: this.state.seq, oldestSeq: this.balls[0]?.seq ?? 0 });
+    this.#sendTo(socket, { type: 'hello', matchId: this.match.id, headSeq: this.state.seq, oldestSeq: this.balls[0]?.seq ?? 0, status: this.match.status });
     if (since !== null) for (const ball of this.ballsSince(since)) this.#sendTo(socket, ball);
     this.clients.add(socket);
     socket.on('close', () => this.clients.delete(socket));

@@ -178,13 +178,13 @@ ${Object.entries(QUERIES).map(([name, q]) => `- ${name}: ${q.about}`).join('\n')
 // Used when no AI is available. It is deliberately strict: no match means a refusal.
 const OUT_OF_SCOPE = /\b(will|predict|weather|career|ever|history|ipl|world cup|tournament|season|yesterday|tomorrow|previous|last (match|game|year|season)|should|think|best player in|age|old|salary)\b/i;
 const KEYWORDS: [RegExp, string][] = [
+  [/which over|over.*(most runs|expensive)|(biggest|expensive|best|highest) over|most runs in an over/i, 'biggest_over'],
   [/top[- ]?scor|most runs|highest scor|leading (run|scor)|best bat/i, 'top_scorer'],
   [/most wickets|top wicket|leading wicket|best bowl/i, 'top_wicket_taker'],
   [/econom/i, 'best_economy'],
   [/most sixes/i, 'most_sixes'],
   [/target|required|need|chas/i, 'target'],
   [/run ?rate/i, 'run_rate'],
-  [/(biggest|expensive|best|highest) over|most runs in an over/i, 'biggest_over'],
   [/extras|wides|no.?balls|byes/i, 'extras'],
   [/last (wicket|out)|(got|get) out|latest wicket/i, 'last_wicket'],
   [/boundar|how many (fours|sixes)/i, 'boundaries'],
