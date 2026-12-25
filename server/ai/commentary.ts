@@ -84,6 +84,8 @@ export class Commentator {
   #recent: string[] = []; // phrases used lately, to avoid repeating them
   #waiting = new Map<string, { live: LiveMatch; balls: Ball[] }>();
   #timers: NodeJS.Timeout[] = [];
+  #fillTimer?: NodeJS.Timeout;
+  #stopped = false;
   #budget = { day: '', used: 0 };
 
   constructor(llm: Llm, store: Store, db: Db, ai: Config['ai']) { this.#llm = llm; this.#store = store; this.#db = db; this.#ai = ai; }
@@ -92,11 +94,18 @@ export class Commentator {
     for (const { kind, text } of await this.#db.query<{ kind: string; text: string }>(`SELECT kind, text FROM phrases`)) this.#remember(kind, text);
     if (!this.#llm.enabled) return;
     this.#timers.push(setInterval(() => void this.#improveWaiting().catch(logError), this.#ai.commentaryGapMs));
-    void this.#fillPhraseBook().catch(logError);
-    this.#timers.push(setInterval(() => void this.#fillPhraseBook().catch(logError), 10 * 60_000));
+    void this.#keepPhraseBookFull(30_000);
   }
 
-  stop() { this.#timers.forEach(clearInterval); }
+  stop() { this.#stopped = true; this.#timers.forEach(clearInterval); clearTimeout(this.#fillTimer); }
+
+  /** Tops up every 10 minutes. If the AI is unavailable, tries again after 30 s, then 1 min, 2 min and so on. */
+  async #keepPhraseBookFull(retryMs: number) {
+    const ok = await this.#fillPhraseBook().catch((error) => { logError(error); return false; });
+    if (this.#stopped) return;
+    const wait = ok ? 10 * 60_000 : Math.min(retryMs, 10 * 60_000);
+    this.#fillTimer = setTimeout(() => void this.#keepPhraseBookFull(ok ? 30_000 : retryMs * 2), wait);
+  }
 
   status() {
     return { phrases: Object.fromEntries(KINDS.map((k) => [k, this.#phrases.get(k)?.length ?? 0])), callsToday: this.#budget.used, callsPerDay: this.#ai.commentaryCallsPerDay };
@@ -157,12 +166,12 @@ export class Commentator {
     }
   }
 
-  /** Ask the AI for reusable lines, for the four kinds of ball that have the fewest. */
-  async #fillPhraseBook() {
+  /** Ask the AI for reusable lines, for the four kinds of ball that have the fewest. False if the AI did not answer. */
+  async #fillPhraseBook(): Promise<boolean> {
     for (let round = 0; round < 4; round += 1) {
       const count = (k: string) => this.#phrases.get(k)?.length ?? 0;
       const kinds = KINDS.filter((k) => count(k) < PHRASES_WANTED).sort((a, b) => count(a) - count(b)).slice(0, 4);
-      if (kinds.length === 0 || !this.spend()) return;
+      if (kinds.length === 0 || !this.spend()) return true;
       const answer = await this.#llm.json({
         timeoutMs: 40_000, maxTokens: 5000,
         system: 'You write reusable cricket commentary lines. Each line is at most 18 words and describes one ball of the given kind. '
@@ -171,7 +180,7 @@ export class Commentator {
           + 'Vary the wording and energy. Reply as JSON: {"<kind>":["line", ...], ...} with 12 lines per kind.',
         user: JSON.stringify(kinds.map((kind) => ({ kind, meaning: DESCRIPTION[kind], placeholders: placeholdersFor(kind).map((p) => `{${p}}`) }))),
       });
-      if (!answer) return;
+      if (!answer) return false;
       for (const kind of kinds) {
         for (const text of Array.isArray(answer[kind]) ? (answer[kind] as unknown[]) : []) {
           if (typeof text !== 'string' || !phraseIsSafe(text, kind) || this.#phrases.get(kind)?.includes(text)) continue;
@@ -180,6 +189,7 @@ export class Commentator {
         }
       }
     }
+    return true;
   }
 }
 

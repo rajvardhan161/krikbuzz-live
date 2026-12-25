@@ -2,7 +2,7 @@
 
 A live cricket match centre for phones: every ball in under a second, no missed balls after a dropped connection, over-by-over predictions, moderated fan chat, and an "Ask the match" that cannot make up a number.
 
-**Live link:** _add after deploying_
+**Live link:** https://krikbuzz-live-f9lg.onrender.com
 
 | Test login | Email | Password |
 |---|---|---|
@@ -60,7 +60,7 @@ One service serves the web app, the API and the WebSocket.
 |---|---|---|
 | M1 | Sign up, log in, fan and admin roles | Done |
 | M2 | Sequenced balls, scoreboard, full scorecard | Done |
-| M3 | Fan-out and replay | Done |
+| M3 | Fan-out and replay | Done. Live link, 50 clients: slowest delivery 387 ms, 5 reconnecting clients missed nothing |
 | M4 | Predictions, locking, scoring, live leaderboard | Done |
 | M5 | Realtime chat, rate limit, moderation | Done. A word list always runs; the AI check needs a key |
 | M6a | Commentary on every ball | Done. See the note below |

@@ -1,9 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ask, REFUSAL, routeByKeyword } from '../server/ai/ask.ts';
-import { phraseIsSafe } from '../server/ai/commentary.ts';
+import { Commentator, phraseIsSafe } from '../server/ai/commentary.ts';
 import { commentaryIsGrounded, numbersIn, supportedBy } from '../server/ai/grounding.ts';
 import { isAbusive, locallyBlocked } from '../server/ai/moderation.ts';
 import { inningsFacts } from '../server/ai/summary.ts';
+import { loadConfig } from '../server/config.ts';
 import { SEED_MATCHES } from '../server/seed.ts';
 import { bowl } from '../server/simulator.ts';
 import { applyBall, newGame } from '../shared/cricket.ts';
@@ -86,4 +87,21 @@ describe('moderation', () => {
     expect(await isAbusive(fakeLlm(() => ({ block: true })), 'nobody would miss you')).toBe(true);
     expect(await isAbusive(noLlm, 'great over')).toBe(false);
   });
+});
+
+it('fills the phrase book soon after an AI outage at startup', async () => {
+  vi.useFakeTimers();
+  let calls = 0;
+  const llm = fakeLlm(() => (++calls <= 2 ? null : { four: ['{striker} drills {bowler} past {region}!'] }));
+  const db = { query: async () => [] } as any;
+  const commentator = new Commentator(llm, {} as any, db, loadConfig({}).ai);
+  await commentator.start();
+  await vi.advanceTimersByTimeAsync(29_000);
+  expect(calls).toBe(1);
+  await vi.advanceTimersByTimeAsync(2_000); // tries again after 30 s
+  expect(calls).toBe(2);
+  await vi.advanceTimersByTimeAsync(60_000); // then after a minute
+  expect(commentator.status().phrases.four).toBe(1);
+  commentator.stop();
+  vi.useRealTimers();
 });
