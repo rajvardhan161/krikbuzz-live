@@ -35,7 +35,7 @@ npm start                # http://localhost:3000
 One service serves the web app, the API and the WebSocket.
 
 1. Create a Postgres database (Supabase works: use the **session pooler** connection string).
-2. On Render choose **New > Blueprint**, select this repository, and fill in `DATABASE_URL` and an AI key.
+2. On Render choose **New > Blueprint**, select this repository, and fill in `DATABASE_URL`, `DATABASE_PASSWORD` and an AI key.
 3. Point an uptime monitor at `/api/health` every 5 to 10 minutes. A free Render service sleeps after 15 quiet minutes; the server also calls itself, but only a monitor can wake it again.
 
 ## API

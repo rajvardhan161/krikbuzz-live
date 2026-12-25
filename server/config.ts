@@ -1,5 +1,13 @@
 import { randomBytes } from 'node:crypto';
 
+/** Puts DATABASE_PASSWORD into the address, so it can be pasted as it is, with any symbols in it. */
+function databaseUrl(address?: string, password?: string) {
+  if (!address || !password) return address || null; // empty: embedded Postgres (PGlite) in .data/
+  const url = new URL(address);
+  url.password = encodeURIComponent(password.trim());
+  return url.href;
+}
+
 export function loadConfig(env = process.env) {
   const production = env.NODE_ENV === 'production';
   if (production && !env.JWT_SECRET) throw new Error('JWT_SECRET is required in production');
@@ -8,7 +16,7 @@ export function loadConfig(env = process.env) {
   if (!(ballMs >= 20 && ballMs <= 3000)) throw new Error('BALL_INTERVAL_MS must be between 20 and 3000');
   return {
     port: Number(env.PORT ?? 3000),
-    databaseUrl: env.DATABASE_URL || null, // empty: embedded Postgres (PGlite) in .data/
+    databaseUrl: databaseUrl(env.DATABASE_URL, env.DATABASE_PASSWORD),
     redisUrl: env.REDIS_URL || null, // empty: single instance, in-memory pub/sub
     jwtSecret: env.JWT_SECRET || randomBytes(32).toString('hex'),
     ballMs,
