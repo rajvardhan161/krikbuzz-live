@@ -45,11 +45,11 @@ export function listen(url: string) {
   return { ws, messages, balls: () => messages.filter((m) => m.type === 'ball'), closeCode: () => closed };
 }
 
-export async function until<T>(check: () => T | Promise<T>, what = 'condition', ms = 10_000): Promise<NonNullable<T>> {
+export async function until<T>(check: () => T | Promise<T>, what = 'condition', ms = 10_000): Promise<Exclude<T, false | null | undefined | 0>> {
   const end = Date.now() + ms;
   for (;;) {
     const value = await check();
-    if (value) return value as NonNullable<T>;
+    if (value) return value as Exclude<T, false | null | undefined | 0>;
     if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
     await new Promise((r) => setTimeout(r, 15));
   }

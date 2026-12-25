@@ -74,7 +74,7 @@ One service serves the web app, the API and the WebSocket.
 
 ## Limits worth knowing
 
-- If an instance crashes, another takes over within about 7 seconds, so there is one longer gap between balls. A normal restart hands over straight away. With only one instance the match pauses until it is back.
+- If an instance crashes, another takes over within about 8 seconds, so there is one longer gap between balls. A normal restart hands over straight away. With only one instance the match pauses until it is back.
 - Predictions are open for the next two overs, so that a request sent just as an over ends is not refused. The app only offers the next one.
 - A prediction for an over that is never bowled (the innings ended first) scores nothing.
 
