@@ -18,7 +18,7 @@ for (const size of [192, 512]) {
     for (const [ox, oy] of [[0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]]) { // 4 samples: smooth edges
       const u = ((x + ox) / size) * 64 - 32, v = ((y + oy) / size) * 64 - 32;
       const seam = Math.abs(Math.abs(u) - (1.4 + (v * v) / 90)) < 1 && Math.abs(v) < 19 && ((v + 40) % 5.4) < 3.2;
-      const colour = Math.hypot(u, v) > 20 ? [18, 41, 31] : seam ? [246, 243, 231] : [200, 55, 45];
+      const colour = Math.hypot(u, v) > 20 ? [18, 15, 20] : seam ? [255, 255, 255] : [220, 38, 38];
       colour.forEach((c, i) => { sum[i] += c / 4; });
     }
     sum.forEach((c, i) => { rows[y * (size * 3 + 1) + 1 + x * 3 + i] = Math.round(c); });

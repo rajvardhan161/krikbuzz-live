@@ -1,17 +1,19 @@
 import { oversText, runRate } from '../../shared/cricket.ts';
-import type { Innings } from '../../shared/types.ts';
+import type { Innings, MatchInfo } from '../../shared/types.ts';
+import { teamStyle } from './teams.ts';
 import type { MatchView } from './useMatch.ts';
 
 export function Scorecard({ view }: { view: MatchView }) {
-  if (!view.state) return <div className="rows skeleton" aria-busy="true" aria-label="Loading scorecard"><i /><i /><i /></div>;
+  if (!view.state || !view.match) return <div className="rows skeleton" aria-busy="true" aria-label="Loading scorecard"><i /><i /><i /></div>;
   if (view.state.seq === 0) return <p className="empty">The scorecard fills in once the match starts.</p>;
-  return <>{[...view.state.innings].reverse().map((inn) => <InningsCard key={inn.number} inn={inn} />)}</>;
+  const { match } = view;
+  return <>{[...view.state.innings].reverse().map((inn) => <InningsCard key={inn.number} match={match} inn={inn} />)}</>;
 }
 
-function InningsCard({ inn }: { inn: Innings }) {
+function InningsCard({ match, inn }: { match: MatchInfo; inn: Innings }) {
   const { wide, noball, bye, legbye } = inn.extras;
   return (
-    <article className="card">
+    <article className="card" style={teamStyle(match, inn.battingTeam)}>
       <h3>{inn.battingTeam} <span>{inn.runs}/{inn.wickets} ({oversText(inn.legalBalls)})</span></h3>
       <table>
         <thead><tr><th scope="col">Batter</th><th scope="col"><abbr title="Runs">R</abbr></th><th scope="col"><abbr title="Balls">B</abbr></th><th scope="col"><abbr title="Fours">4s</abbr></th><th scope="col"><abbr title="Sixes">6s</abbr></th></tr></thead>

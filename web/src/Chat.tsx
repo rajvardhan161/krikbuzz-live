@@ -1,3 +1,4 @@
+import { SendHorizontal } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, type Session } from './api.ts';
 import type { MatchView } from './useMatch.ts';
@@ -40,7 +41,7 @@ export function Chat({ view, session, onSignIn }: { view: MatchView; session: Se
         <form className="send" onSubmit={send}>
           <label className="sr-only" htmlFor="chat-text">Message</label>
           <input id="chat-text" value={text} onChange={(e) => setText(e.target.value)} maxLength={300} placeholder="Message the stands" autoComplete="off" />
-          <button disabled={busy || !text.trim() || !view.match}>{busy ? 'Sending' : 'Send'}</button>
+          <button disabled={busy || !text.trim() || !view.match}><SendHorizontal aria-hidden="true" size={20} />{busy ? 'Sending' : 'Send'}</button>
         </form>
       ) : <button className="wide" onClick={onSignIn}>Log in to chat</button>}
     </div>

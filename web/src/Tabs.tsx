@@ -1,8 +1,9 @@
+import type { LucideIcon } from 'lucide-react';
 import type { KeyboardEvent, ReactNode } from 'react';
 
-interface Props<T extends string> { label: string; tabs: { id: T; label: string }[]; current: T; onSelect: (id: T) => void; children: ReactNode }
+interface Props<T extends string> { label: string; tabs: { id: T; label: string; Icon: LucideIcon }[]; current: T; onSelect: (id: T) => void; children: ReactNode }
 
-/** Tabs that work with the arrow keys, as screen-reader users expect. */
+/** Tabs that work with the arrow keys, as screen-reader users expect. On phones the bar sits at the bottom. */
 export function Tabs<T extends string>({ label, tabs, current, onSelect, children }: Props<T>) {
   const onKeyDown = (event: KeyboardEvent) => {
     const index = tabs.findIndex((t) => t.id === current);
@@ -16,9 +17,9 @@ export function Tabs<T extends string>({ label, tabs, current, onSelect, childre
   return (
     <section className="tabs">
       <div role="tablist" aria-label={label} onKeyDown={onKeyDown}>
-        {tabs.map((t) => (
-          <button key={t.id} id={`tab-${t.id}`} role="tab" aria-selected={t.id === current} aria-controls={`panel-${t.id}`} tabIndex={t.id === current ? 0 : -1} onClick={() => onSelect(t.id)}>
-            {t.label}
+        {tabs.map(({ id, label: text, Icon }) => (
+          <button key={id} id={`tab-${id}`} role="tab" aria-selected={id === current} aria-controls={`panel-${id}`} tabIndex={id === current ? 0 : -1} onClick={() => onSelect(id)}>
+            <Icon aria-hidden="true" size={22} strokeWidth={2} />{text}
           </button>
         ))}
       </div>

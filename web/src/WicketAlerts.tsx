@@ -1,3 +1,4 @@
+import { Bell, BellRing } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from './api.ts';
 
@@ -41,7 +42,9 @@ export function WicketAlerts({ matchId }: { matchId: string }) {
   };
   return (
     <>
-      <button className="quiet" aria-pressed={on} onClick={toggle} disabled={busy}>Wicket alerts {on ? 'on' : 'off'}</button>
+      <button className="icon" aria-pressed={on} aria-label="Wicket alerts" title={`Wicket alerts are ${on ? 'on' : 'off'}`} onClick={toggle} disabled={busy}>
+        {on ? <BellRing aria-hidden="true" size={22} /> : <Bell aria-hidden="true" size={22} />}
+      </button>
       {note && <span className="toast" role="alert">{note}</span>}
     </>
   );

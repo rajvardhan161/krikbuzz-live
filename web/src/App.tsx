@@ -1,4 +1,6 @@
+import { LogIn, LogOut, MessageCircle, CircleQuestionMark, Radio, Table2, Target, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { currentInnings, oversText } from '../../shared/cricket.ts';
 import type { MatchInfo } from '../../shared/types.ts';
 import { api, loadSession, saveSession, type Session } from './api.ts';
 import { AuthDialog } from './AuthDialog.tsx';
@@ -9,11 +11,15 @@ import { Predict } from './Predict.tsx';
 import { Scoreboard } from './Scoreboard.tsx';
 import { Scorecard } from './Scorecard.tsx';
 import { Tabs } from './Tabs.tsx';
-import { useMatch } from './useMatch.ts';
+import { shortName, teamStyle } from './teams.ts';
+import { useMatch, type MatchView } from './useMatch.ts';
 import { WicketAlerts } from './WicketAlerts.tsx';
 
 type TabId = 'live' | 'card' | 'predict' | 'chat' | 'ask';
-const LABELS: Record<TabId, string> = { live: 'Live', card: 'Scorecard', predict: 'Predict', chat: 'Chat', ask: 'Ask' };
+const TABS: Record<TabId, { label: string; Icon: LucideIcon }> = {
+  live: { label: 'Live', Icon: Radio }, card: { label: 'Scorecard', Icon: Table2 }, predict: { label: 'Predict', Icon: Target },
+  chat: { label: 'Chat', Icon: MessageCircle }, ask: { label: 'Ask', Icon: CircleQuestionMark },
+};
 
 function useWide() {
   const [wide, setWide] = useState(() => matchMedia('(min-width: 960px)').matches);
@@ -59,18 +65,19 @@ export function App() {
     ask: <Ask matchId={matchId} />,
   };
   const group = (ids: TabId[], current: TabId, select: (id: TabId) => void, label: string) => (
-    <Tabs label={label} tabs={ids.map((id) => ({ id, label: LABELS[id] }))} current={current} onSelect={select}>{panels[current]}</Tabs>
+    <Tabs label={label} tabs={ids.map((id) => ({ id, ...TABS[id] }))} current={current} onSelect={select}>{panels[current]}</Tabs>
   );
 
   return (
     <>
       <header className="topbar">
         <h1 className="brand">Krikbuzz <span>Live</span></h1>
+        <MiniScore view={view} />
         <div className="topbar-actions">
           <WicketAlerts matchId={matchId} />
           {session
-            ? <button className="quiet" onClick={() => signIn(null)} title={`Signed in as ${session.user.name}`}>Log out</button>
-            : <button className="quiet" onClick={askToSignIn}>Log in</button>}
+            ? <button className="icon" onClick={() => signIn(null)} aria-label={`Log out ${session.user.name}`} title={`Log out ${session.user.name}`}><LogOut aria-hidden="true" size={22} /></button>
+            : <button className="login" onClick={askToSignIn}><LogIn aria-hidden="true" size={20} />Log in</button>}
         </div>
       </header>
 
@@ -104,4 +111,21 @@ export function App() {
       <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} onSignedIn={signIn} />
     </>
   );
+}
+
+/** The score, shown in the top bar once the scoreboard has scrolled out of view. */
+function MiniScore({ view: { match, state, balls } }: { view: MatchView }) {
+  const [show, setShow] = useState(false);
+  const ready = !!state;
+  useEffect(() => {
+    const board = document.querySelector('.score-block');
+    if (!board) return;
+    const observer = new IntersectionObserver(([entry]) => setShow(!entry.isIntersecting), { rootMargin: '-60px 0px 0px' });
+    observer.observe(board);
+    return () => observer.disconnect();
+  }, [ready, match?.id]);
+  if (!show || !match || !state || state.seq === 0) return null;
+  const last = balls.at(-1);
+  const inn = last && last.game === state.game ? state.innings[last.innings - 1] : currentInnings(state);
+  return <p className="mini" style={teamStyle(match, inn.battingTeam)}>{shortName(match, inn.battingTeam)} <b>{inn.runs}/{inn.wickets}</b> {oversText(inn.legalBalls)}</p>;
 }

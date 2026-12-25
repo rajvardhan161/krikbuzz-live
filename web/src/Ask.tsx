@@ -1,3 +1,4 @@
+import { Mic } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { api } from './api.ts';
 
@@ -47,7 +48,7 @@ export function Ask({ matchId }: { matchId: string }) {
       <form className="send" onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(question); }}>
         <label className="sr-only" htmlFor="question">Your question about this match</label>
         <input id="question" value={question} onChange={(e) => setQuestion(e.target.value)} maxLength={300} placeholder="Ask about this match" autoComplete="off" />
-        {Recognition && <button type="button" className="quiet" onClick={listen} disabled={listening || busy}>{listening ? 'Listening' : 'Speak'}</button>}
+        {Recognition && <button type="button" className="icon mic" onClick={listen} disabled={listening || busy} aria-label={listening ? 'Listening' : 'Ask by voice'} title="Ask by voice"><Mic aria-hidden="true" size={22} /></button>}
         <button disabled={busy || !question.trim()}>Ask</button>
       </form>
       {voiceError && <p className="error" role="alert">{voiceError}</p>}

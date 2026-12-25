@@ -83,6 +83,7 @@ One service serves the web app, the API and the WebSocket.
 | Tool | Used for |
 |---|---|
 | Claude Code (Claude Opus 5.6) | Wrote most of the code, tests and documentation in this repository, from the problem statement |
+| [UI/UX Pro Max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) skill | Style, palette, fonts and UI checklist. See [DESIGN.md](DESIGN.md) for what was used and what was not |
 | Gemini / Groq / OpenRouter | Used by the running app for commentary, question routing, moderation and summaries |
 
 Problems found by testing during the build, and what changed:

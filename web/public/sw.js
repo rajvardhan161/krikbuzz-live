@@ -1,6 +1,6 @@
 // Service worker: keeps the app itself available offline and shows wicket notifications.
 // Match data is not cached here. The page saves the latest scorecard itself (see useMatch.ts).
-const CACHE = 'krikbuzz-v2';
+const CACHE = 'krikbuzz-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
