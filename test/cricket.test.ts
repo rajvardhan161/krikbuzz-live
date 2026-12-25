@@ -114,6 +114,9 @@ describe('predictions', () => {
 });
 
 describe('simulator', () => {
+  // expect() is slow when called for every one of ~14,000 balls, so the per-ball checks are plain.
+  const same = (a: unknown, b: unknown) => { if (a !== b) throw new Error(`${a} is not ${b}`); };
+
   it('plays 60 complete games in which every total adds up', () => {
     const random = seeded(7);
     let state = newGame(match, 1, 0);
@@ -123,15 +126,18 @@ describe('simulator', () => {
       const before = state;
       const ball = bowl(match, state, random);
       if (ball.game > 60) break;
-      expect(ball.seq).toBe(++seq);
+      same(ball.seq, ++seq);
       state = applyBall(match, state, ball);
       const inn = state.innings[ball.innings - 1];
       const key = `${ball.game}/${ball.innings}`;
       totals.set(key, (totals.get(key) ?? 0) + ball.runs);
 
       // the score printed on the ball matches the scorecard
-      expect(ball.score).toEqual({ runs: inn.runs, wickets: inn.wickets, overs: oversText(inn.legalBalls), runRate: runRate(inn.runs, inn.legalBalls) });
-      expect(inn.runs).toBe(totals.get(key));
+      same(ball.score.runs, inn.runs);
+      same(ball.score.wickets, inn.wickets);
+      same(ball.score.overs, oversText(inn.legalBalls));
+      same(ball.score.runRate, runRate(inn.runs, inn.legalBalls));
+      same(inn.runs, totals.get(key));
       if (inn.closed) {
         const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
         const e = inn.extras;

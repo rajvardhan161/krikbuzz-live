@@ -8,8 +8,8 @@ import type { Summariser } from './ai/summary.ts';
 import type { Push } from './push.ts';
 import { bowl } from './simulator.ts';
 
-const LEASE_SECONDS = 9;
-const MANAGE_EVERY_MS = 2500;
+const LEASE_SECONDS = 5; // how long after a crash another instance takes over
+const MANAGE_EVERY_MS = 1500;
 
 interface Deps { store: Store; matches: Map<string, LiveMatch>; commentator: Commentator; summariser: Summariser; push: Push; instance: string; ballMs: number }
 

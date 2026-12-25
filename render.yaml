@@ -1,0 +1,21 @@
+# Render blueprint: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: krikbuzz-live
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/index.ts
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: NODE_VERSION, value: 24.18.0 }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: DATABASE_URL, sync: false }
+      - { key: GEMINI_API_KEY, sync: false }
+      - { key: GROQ_API_KEY, sync: false }
+      - { key: ADMIN_EMAIL, value: admin@krikbuzz.live }
+      - { key: ADMIN_PASSWORD, value: admin-demo-2026 }
+      - { key: FAN_EMAIL, value: fan@krikbuzz.live }
+      - { key: FAN_PASSWORD, value: fan-demo-2026 }
