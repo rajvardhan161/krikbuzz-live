@@ -60,7 +60,7 @@ One service serves the web app, the API and the WebSocket.
 |---|---|---|
 | M1 | Sign up, log in, fan and admin roles | Done |
 | M2 | Sequenced balls, scoreboard, full scorecard | Done |
-| M3 | Fan-out and replay | Done. Live link, 50 clients: slowest delivery 387 ms, 5 reconnecting clients missed nothing |
+| M3 | Fan-out and replay | Done. Live link, 50 clients: slowest delivery 387 ms and 732 ms in two runs, 5 reconnecting clients missed nothing |
 | M4 | Predictions, locking, scoring, live leaderboard | Done |
 | M5 | Realtime chat, rate limit, moderation | Done. A word list always runs; the AI check needs a key |
 | M6a | Commentary on every ball | Done. See the note below |
